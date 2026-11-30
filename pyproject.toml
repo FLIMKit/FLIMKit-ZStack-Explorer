@@ -4,7 +4,7 @@ build-backend = 'setuptools.build_meta'
 
 [project]
 name = 'flimkit-zstack-explorer'
-version = '0.3.0'
+version = '0.3.1'
 description = '3D intensity and FLIM volume explorer for FLIMKit z-stacks'
 readme = 'README.md'
 requires-python = '>=3.12'
@@ -16,7 +16,7 @@ keywords = ['FLIM', 'fluorescence', 'lifetime', 'z-stack', '3D', 'zarr', 'pyvist
 dependencies = [
     'numpy',
     'zarr>=2.16',
-    'ome-zarr>=0.9',
+    'ome-zarr>=0.21',
 ]
 
 [project.optional-dependencies]

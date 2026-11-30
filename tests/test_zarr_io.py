@@ -52,3 +52,32 @@ def test_requires_3d_stacks(tmp_path):
     lifetime = np.zeros((4, 4), dtype=np.float32)
     with pytest.raises(ValueError, match='Z, Y, X'):
         save_ome_zarr(str(tmp_path / 'bad2.zarr'), intensity, lifetime)
+
+
+def test_voxel_size_reaches_the_ome_metadata(tmp_path):
+    import json
+    path = str(tmp_path / 'v.zarr')
+    stack = np.ones((2, 4, 4), dtype=np.float32)
+    save_ome_zarr(path, stack, stack, voxel_size_um=(2.0, 0.5, 0.5))
+    meta = json.loads((tmp_path / 'v.zarr' / 'zarr.json').read_text())['attributes']['ome']
+    transforms = meta['multiscales'][0]['datasets'][0]['coordinateTransformations']
+    assert transforms[0]['scale'] == [1.0, 2.0, 0.5, 0.5]
+
+
+def test_an_existing_folder_that_is_not_a_store_is_left_alone(tmp_path):
+    keep = tmp_path / 'results'
+    keep.mkdir()
+    (keep / 'data.ptu').write_bytes(b'x')
+    stack = np.ones((2, 4, 4), dtype=np.float32)
+    with pytest.raises(ValueError, match='not a .zarr store'):
+        save_ome_zarr(str(keep), stack, stack)
+    assert (keep / 'data.ptu').exists()
+
+
+def test_store_has_one_resolution_level(tmp_path):
+    import json
+    path = tmp_path / 'one.zarr'
+    stack = np.ones((2, 64, 64), dtype=np.float32)
+    save_ome_zarr(str(path), stack, stack)
+    meta = json.loads((path / 'zarr.json').read_text())['attributes']['ome']
+    assert len(meta['multiscales'][0]['datasets']) == 1
