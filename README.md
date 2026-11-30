@@ -14,8 +14,11 @@ and opens a popout 3D viewer with the two volumes side by side.
   display code (the same path used when you drag the z-slider), so the
   volume matches what's on screen slice by slice.
 - Saves a 2-channel OME-Zarr store (channel 0 = intensity, channel 1 =
-  lifetime in ns, NaN where a slice had no per-pixel fit). Saving to a path
-  that already has a store from a previous run overwrites it.
+  lifetime in ns, NaN where a slice had no per-pixel fit), at one resolution
+  level with the voxel size in its scale metadata. Saving to a path that
+  already has a `.zarr` store from a previous run overwrites it; any other
+  existing path is left alone and the save stops with an error. Needs
+  ome-zarr 0.21 or later, which stopped treating `scaler=None` as one level.
 - Opens a [PyVista](https://pyvista.org) point-cloud viewer in its own
   process — intensity on the left, FLIM lifetime on the right,
   camera-linked — so it doesn't compete with FLIMKit's Tkinter UI for the

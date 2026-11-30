@@ -37,6 +37,8 @@ def save_ome_zarr(
     # ome-zarr's 'w' mode doesn't clear an existing store, so writing to the
     # same path twice (the save dialog defaults to the same filename every
     # run) hits leftover array nodes from the previous write.
+    if os.path.exists(path) and str(path).rstrip(os.sep).endswith('.zarr') == False:
+        raise ValueError(f'{path} already exists and is not a .zarr store, so it was left alone')
     if os.path.isdir(path):
         shutil.rmtree(path)
     elif os.path.exists(path):
@@ -52,10 +54,10 @@ def save_ome_zarr(
 
     nz, ny, nx = intensity_stack.shape
     chunks = (1, 1, min(256, ny), min(256, nx))
-    write_image(image=data, group=root, axes='czyx', scaler=None,
-                storage_options=dict(chunks=chunks))
-
     scale = [1.0] + [float(v) for v in (voxel_size_um or (1.0, 1.0, 1.0))]
+    write_image(image=data, group=root, axes='czyx', scale_factors=(),
+                scale=dict(zip('czyx', scale)),
+                storage_options=dict(chunks=chunks))
     root.attrs['flimkit_zstack_explorer'] = {
         'channels': list(CHANNELS),
         'voxel_size_um': scale[1:],

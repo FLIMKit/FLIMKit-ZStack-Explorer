@@ -16,7 +16,7 @@ keywords = ['FLIM', 'fluorescence', 'lifetime', 'z-stack', '3D', 'zarr', 'pyvist
 dependencies = [
     'numpy',
     'zarr>=2.16',
-    'ome-zarr>=0.9',
+    'ome-zarr>=0.21',
 ]
 
 [project.optional-dependencies]
